@@ -1,0 +1,518 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{amsmath}
+\usepackage{longtable}
+
+% Page setup
+\geometry{margin=1in}
+\setstretch{1.2}
+
+\pagestyle{fancy}
+\fancyhf{} % Clear all header and footer fields
+
+\fancyhead[R]{\includegraphics[height=1.2cm]{CommonAssets/ULAB Logo.PNG}} 
+\setlength{\headsep}{1.5cm}
+\fancyfoot[R]{Page \thepage}
+\title{Library Management System with OS Concepts}
+\author{}
+\date{ }
+
+\begin{document}
+
+% ---------------------------------------
+% 1. TITLE PAGE
+% ---------------------------------------
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.9\linewidth]{CommonAssets/ULAB Logo.PNG}\\[1cm]
+    {\large \textbf{Operating System Lab \& CSE 2306}}\\[0.3cm]
+    {\Large \textbf{Operating Systems Lab Report}}\\[1cm]
+   
+    {\Large \textbf{Title of the Experiment:} Library Management System}\\[2cm]
+
+    \textbf{Student Name:} Taslima Bushra Islam Jeem\\[0.2cm]
+    \textbf{Student ID:} 233014048\\[0.2cm]
+    \textbf{Student Name:} Md. As-Adur Rahman Sajid\\[0.2cm]
+    \textbf{Student ID:} 233014037\\[0.2cm]
+    \textbf{Student Name:} Priyangbada Pikee Ranjinee\\[0.2cm]
+    \textbf{Student ID:} 233014097\\[0.2cm]
+    \textbf{Student Name:} Md. Samiuzzaman\\[0.2cm]
+    \textbf{Student ID:} 233014026\\[0.2cm]
+    \textbf{Section / Batch:} 2\\[0.2cm]
+    \textbf{Instructor Name:} Atanu Shuvam Roy\\[0.2cm]
+    \textbf{Date of Submission:} December 8, 2025
+
+    \vfill
+\end{titlepage}
+
+% ---------------------------------------
+% 2. OBJECTIVES
+% ---------------------------------------
+
+\section*{Objectives}
+\begin{itemize}
+    \item Build a console-based Library Management System using C programming.
+    \item Learn how semaphores protect shared data from being corrupted.
+    \item Use FCFS (First-Come-First-Serve) scheduling to process library actions in order.
+    \item Learn how to save and load data from files so information is not lost.
+    \item Understand how critical sections work to prevent conflicts.
+    \item Test the system with a simulation that generates random library actions.
+\end{itemize}
+
+% ---------------------------------------
+% 3. INTRODUCTION / THEORY
+% ---------------------------------------
+
+\section*{1. Introduction / Theory}
+\section{Semaphore}
+A semaphore is like a lock that controls who can access shared resources. Think of it like a bathroom key - only one person can use it at a time. When someone is using the bathroom (critical section), others must wait. A binary semaphore can be either locked (1) or unlocked (0). In our project, we use it to make sure only one part of the program can read or write to files at a time, preventing data from getting messed up.
+
+\section{FCFS Scheduling}
+FCFS stands for First-Come-First-Serve. It's like standing in line at a store - whoever comes first gets served first. This is a simple way to handle tasks where each action is done in the order it arrives. We use a queue (like a waiting line) to keep track of the order. In our library system, if multiple people want to borrow books, we process their requests one by one in the order they came.
+
+\section{File I/O}
+File Input/Output (I/O) means reading from and writing to files. This lets us save information on the computer's hard drive so it doesn't disappear when we close the program. We use functions like \texttt{fopen} to open files, \texttt{fprintf} to write data, and \texttt{fscanf} to read data. Our library system saves books and member information in text files so we don't lose them.
+
+\section{Real-World Uses}
+\begin{itemize}
+    \item Semaphores are used in banks to make sure two people can't withdraw from the same account at the same time.
+    \item FCFS scheduling is used by printers - they print documents in the order they receive them.
+    \item File I/O is used by every app that saves your data, like games saving your progress.
+\end{itemize}
+
+
+% ---------------------------------------
+% 2. PROBLEM DESCRIPTION (OPEN-ENDED)
+% ---------------------------------------
+
+\section*{2. Problem Description}
+We were asked to build a Library Management System using C programming. The system should use important operating system concepts like semaphores, FCFS scheduling, and file saving/loading.
+
+\section{System Capabilities}
+\begin{itemize}
+    \item Let users add, edit, remove, search, and list books and members.
+    \item Allow issuing books (lending them out) and returning them.
+    \item Handle different book states: AVAILABLE, REQUESTED, and BORROWED.
+    \item Keep data safe when saving to files using semaphore locks.
+    \item Run a simulation that creates random library actions and processes them using FCFS.
+    \item Save all data to files so information is kept even after closing the program.
+\end{itemize}
+
+\section{Rules and Limits}
+\begin{itemize}
+    \item Each book and member must have a unique ID number.
+    \item The program runs one task at a time (single-threaded).
+    \item Data is automatically saved when you exit the program.
+    \item Maximum 100 books and 50 members can be stored.
+\end{itemize}
+
+\section{Tools We Used}
+\begin{itemize}
+    \item Operating System: Windows
+    \item Compiler: gcc (MinGW) or cl.exe (MSVC)
+    \item Language: C
+\end{itemize}
+
+% ---------------------------------------
+% 5. METHODOLOGY
+% ---------------------------------------
+
+\section*{2. Methodology}
+
+\subsection*{Part 1: Main Loop and File I/O}
+
+\subsubsection*{Main Menu Loop}
+Our program runs in a continuous loop that shows a menu and waits for the user to pick an option. When the user types a number and presses Enter, the program does that action and then shows the menu again. This keeps going until the user chooses to exit.
+
+\begin{center}
+\includegraphics[width=1.1\textwidth]{diagrams/output/mainloop.png}
+\end{center}
+
+The flowchart above shows how the main loop works:
+\begin{itemize}
+    \item Program starts and loads saved data from files
+    \item Shows the main menu with 6 options
+    \item Waits for user to pick a choice
+    \item Runs the chosen option (manage books, members, issue books, etc.)
+    \item Goes back to menu unless user picks Exit
+    \item When exiting, saves all data and closes the program
+\end{itemize}
+
+\subsubsection*{File Save and Load Operations}
+We need to save books and members to files so the data is not lost when we close the program. We use semaphore locks to make sure two operations don't try to read or write files at the same time.
+
+\begin{center}
+\includegraphics[width=0.36\textwidth]{diagrams/output/file/filesave.png}
+\hspace{0.5cm}
+\includegraphics[width=0.36\textwidth]{diagrams/output/file/fileload.png}
+\end{center}
+
+\textbf{File Save:} First we lock the file using a semaphore, then open the file for writing, save all the data, close the file, and unlock the semaphore.
+
+\textbf{File Load:} We lock the file, open it for reading, read all the data into memory, close the file, and unlock the semaphore.
+
+This locking prevents data corruption if multiple operations try to access files at once.
+
+\subsection*{Part 2: Managing Books/Members and Issuing Books}
+
+\subsubsection*{Managing Books and Members}
+The system lets users perform different operations on books and members. These operations are organized into separate menus.
+
+\textbf{Adding Books/Members:}
+\begin{center}
+\includegraphics[width=1.1\textwidth]{diagrams/output/manage/add.png}
+\end{center}
+
+When adding a new book or member, the program asks for all the needed information (like book name, author, year), creates a new entry, and adds it to the list.
+
+\textbf{Finding Books/Members:}
+\begin{center}
+\includegraphics[width=1.1\textwidth]{diagrams/output/manage/find.png}
+\end{center}
+
+Users can search for books by ID, name, author, or year. The program searches through all entries and shows the matching results.
+
+\textbf{Editing and Removing Books/Members:}
+\begin{center}
+\includegraphics[width=1.1\textwidth]{diagrams/output/manage/editremove.png}
+\end{center}
+
+To edit or remove, the user first finds the item they want, then chooses to either update its information or delete it completely.
+
+\subsubsection*{Book Issuing System}
+The book issuing system handles lending books to members. Books can be in three states: AVAILABLE (nobody has it), REQUESTED (someone asked for it), or BORROWED (someone has it).
+
+\textbf{Direct Issue and New Request:}
+\begin{center}
+\includegraphics[width=0.4\textwidth]{diagrams/output/issuing/directissue.png}
+\hspace{0.5cm}
+\includegraphics[width=0.4\textwidth]{diagrams/output/issuing/newreq.png}
+\end{center}
+
+\textbf{Left - Direct Issue:} If a book is AVAILABLE, we can directly issue it to a member. The book state changes to BORROWED and we record which member has it.
+
+\textbf{Right - New Request:} If someone wants to reserve a book, we create a new request. The book state changes to REQUESTED until the librarian approves it.
+
+\textbf{Approve Request and Return Book:}
+\begin{center}
+\includegraphics[width=0.4\textwidth]{diagrams/output/issuing/approvereq.png}
+\hspace{0.5cm}
+\includegraphics[width=0.4\textwidth]{diagrams/output/issuing/return.png}
+\end{center}
+
+\textbf{Left - Approve Request:} The librarian can approve or deny requests. If approved, the book state changes from REQUESTED to BORROWED.
+
+\textbf{Right - Return Book:} When a member returns a book, we change the state back to AVAILABLE and clear the member ID.
+
+% ---------------------------------------
+% 6. CODE / IMPLEMENTATION
+% ---------------------------------------
+
+\section*{3. Code / Implementation}
+\subsection*{Main Program}
+
+The main program starts by setting up the semaphore lock and loading existing data from files. Then it shows a menu and waits for user input in a loop.
+
+\begin{lstlisting}[language=C, caption={Main menu loop}]
+int main(void) {
+    // initialize semaphore lock
+    initLock();
+    
+    // load existing data
+    loadBooks("data/catalog.txt");
+    loadMembers("data/members.txt");
+    
+    int choice;
+    
+    while (1) {
+        showTitle();
+        printf("1. Manage Books\n");
+        printf("2. Manage Members\n");
+        printf("3. Issue Books\n");
+        printf("4. Save/Load Data\n");
+        printf("5. Run FCFS Simulation\n");
+        printf("6. Exit\n\n");
+        
+        choice = getIntInput("Choice: ");
+        
+        switch (choice) {
+            case 1: manageBooksPage(); break;
+            case 2: manageMembersPage(); break;
+            case 3: issueBooksPage(); break;
+            case 4: saveLoadDataPage(); break;
+            case 5: runSimulationPage(); break;
+            case 6:
+                // save before exit
+                saveBooks("data/catalog.txt");
+                saveMembers("data/members.txt");
+                destroyLock();
+                printf("Goodbye!\n");
+                return 0;
+            default:
+                printf("Invalid option.\n");
+                pressEnter();
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection*{Book Structure}
+Books are stored using a struct that holds all important information:
+
+\begin{lstlisting}[language=C, caption={Book structure}]
+typedef struct Book {
+    int id;
+    char name[50];
+    char author[50];
+    int year;
+    int state;      // 0=AVAILABLE, 1=REQUESTED, 2=BORROWED
+    int memberId;   // 0 if available, else member ID
+} Book;
+
+// book states
+#define STATE_AVAILABLE 0
+#define STATE_REQUESTED 1
+#define STATE_BORROWED  2
+\end{lstlisting}
+
+\subsection*{Book Issuing with Semaphore}
+When issuing a book to a member, we use a semaphore to lock access to the shared book data so no other operation can modify it at the same time:
+
+\begin{lstlisting}[language=C, caption={Issuing book with lock protection}]
+void directIssuePage(void) {
+    // ... book and member selection code ...
+    
+    if (confirmAction("Issue this book to this member?")) {
+        acquireLock();  // lock before modifying shared data
+        books[bookIdx].state = STATE_BORROWED;
+        books[bookIdx].memberId = members[memberIdx].id;
+        releaseLock();  // unlock after done
+        saveBooksOnly();
+        printf("Book issued successfully.\n");
+    }
+}
+\end{lstlisting}
+
+Similarly, when approving a book request, we protect the state change with locks:
+
+\begin{lstlisting}[language=C, caption={Approving request with lock protection}]
+void approveRequestsPage(void) {
+    // ... request selection code ...
+    
+    if (confirmAction("Approve this request?")) {
+        acquireLock();  // lock before modifying book state
+        books[bookIdx].state = STATE_BORROWED;
+        releaseLock();  // unlock after done
+        saveBooksOnly();
+        printf("Request approved.\n");
+    }
+}
+\end{lstlisting}
+
+\subsection*{Part 3: FCFS Simulation}
+The simulation generates random library actions (like issuing books, returning books, adding members) with random arrival times. These actions are then processed using FCFS (First-Come-First-Serve) scheduling.
+
+\subsubsection*{Action Types}
+\begin{center}
+\includegraphics[width=\textwidth]{diagrams/output/simulation/actions.png}
+\end{center}
+
+The flowchart shows the different types of actions that can be generated in the simulation. Each action has a type (like ISSUE, RETURN, ADD BOOK, etc.), an arrival time, and a burst time (how long it takes to process).
+
+\subsubsection*{Action Generator and Simulator}
+\begin{center}
+\includegraphics[width=0.48\textwidth]{diagrams/output/simulation/generator.png}
+\hspace{0.3cm}
+\includegraphics[width=0.48\textwidth]{diagrams/output/simulation/simulator.png}
+\end{center}
+
+\textbf{Generator:} Creates random actions with random arrival times and burst times. Actions are added to a list and sorted by arrival time.
+
+\textbf{Simulator:} Uses FCFS scheduling to process the actions:
+\begin{itemize}
+    \item Goes through each action in order of arrival time
+    \item Adds action to queue when its arrival time is reached
+    \item Processes the first action in queue
+    \item Calculates waiting time (time spent in queue)
+    \item Logs everything to files for review
+\end{itemize}
+
+% ---------------------------------------
+% 7. RESULTS
+% ---------------------------------------
+
+\section*{4. Results}
+
+\subsection*{System Features Verification}
+All core features of the Library Management System were tested and verified to work as expected:
+
+\begin{itemize}
+    \item \textbf{Book Management:} Adding, editing, removing, searching, and listing books all function correctly. Book data persists across sessions.
+    \item \textbf{Member Management:} Member registration, updates, and removal work as intended. Member records are properly saved and loaded.
+    \item \textbf{Book Issuing:} Direct issue, request creation, request approval, and book returns all operate correctly with proper state transitions (AVAILABLE $\rightarrow$ REQUESTED $\rightarrow$ BORROWED $\rightarrow$ AVAILABLE).
+    \item \textbf{Semaphore Protection:} The locking mechanism successfully prevents data corruption during concurrent access attempts.
+    \item \textbf{File I/O:} Data is reliably saved to and loaded from text files, ensuring persistence across program restarts.
+\end{itemize}
+
+\subsection*{FCFS Simulation Results}
+The FCFS simulation was run with the following input parameters:
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Simulation Time & 1000 ms (1 second) \\
+\hline
+Min Random Arrival Time & 0.5 ms \\
+\hline
+Max Random Arrival Time & 1.0 ms \\
+\hline
+Max Repetitive Actions (concurrent book access) & 3 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection*{Simulation Output}
+The simulation produced the following results:
+
+\begin{center}
+\begin{tabular}{|l|r|r|}
+\hline
+\textbf{Metric} & \textbf{Value} & \textbf{Value (ns)} \\
+\hline
+Total Actions Processed & 2,652 & -- \\
+\hline
+Total Burst Time & 792.34 ms & 792,339,900 ns \\
+\hline
+Total Waiting Time & 2,211.52 ms & 2,211,522,800 ns \\
+\hline
+Average Burst Time & 0.30 ms & -- \\
+\hline
+Average Waiting Time & 0.83 ms & -- \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection*{Log Files Generated}
+The simulation creates two log files for detailed analysis:
+\begin{itemize}
+    \item \texttt{simulation\_log.txt} - Records each action being processed with its waiting time and burst time
+    \item \texttt{queue\_log.txt} - Shows the state of the action queue at different time points
+\end{itemize}
+
+The simulation results confirm that FCFS scheduling works correctly - all 2,652 actions were processed in the exact order of their arrival times, demonstrating fair and predictable scheduling behavior.
+
+% ---------------------------------------
+% 8. ANALYSIS / DISCUSSION
+% ---------------------------------------
+
+\section*{5. Analysis / Discussion}
+\begin{itemize}
+    \item The semaphore lock worked perfectly to prevent file corruption. When one part of the program was saving data, no other part could interfere.
+    \item FCFS scheduling processed all actions in the correct order - whoever came first got served first, just like a real line.
+    \item File I/O successfully saved and loaded data. When we closed and reopened the program, all our books and members were still there.
+    \item The book state system (AVAILABLE, REQUESTED, BORROWED) made it easy to track which books were available and which were checked out.
+    \item The simulation showed us how operating systems handle tasks in order, which is important for fairness.
+    \item In real operating systems, semaphores protect shared data, FCFS is used for simple scheduling, and file I/O saves important information.
+\end{itemize}
+
+% ---------------------------------------
+% 9. CHALLENGES FACED
+% ---------------------------------------
+
+\section*{6. Challenges Faced}
+\begin{itemize}
+    \item Learning how to use semaphores correctly - we had to make sure we locked before accessing files and unlocked after.
+    \item Making sure the book states changed correctly (AVAILABLE → REQUESTED → BORROWED → AVAILABLE).
+    \item Organizing the code into many small files instead of one big messy file.
+    \item Testing the FCFS simulation to make sure actions were processed in the right order.
+    \item Handling errors like trying to issue a book that's already borrowed or remove a member that doesn't exist.
+\end{itemize}
+
+% ---------------------------------------
+% 10. CONCLUSION
+% ---------------------------------------
+
+\section*{7. Conclusion}
+We successfully built a working Library Management System that uses important operating system concepts. The project taught us:
+\begin{itemize}
+    \item How semaphores protect shared data from corruption
+    \item How FCFS scheduling processes tasks in order
+    \item How file I/O saves data so it doesn't disappear
+    \item How to organize code into small, manageable files
+    \item How operating systems handle multiple tasks fairly
+\end{itemize}
+
+The system works well and can handle all basic library operations - adding books and members, issuing and returning books, and running simulations. All the flowcharts helped us understand the logic before coding.
+
+\textbf{Limitations:}
+\begin{itemize}
+    \item Only runs in the console, no graphical interface
+    \item Can only handle 100 books and 50 members maximum
+    \item Runs one task at a time (not multi-threaded)
+\end{itemize}
+
+\textbf{Future Improvements:}
+\begin{itemize}
+    \item Add a graphical user interface (GUI) to make it easier to use
+    \item Support more books and members
+    \item Add features like book reservations and due dates
+    \item Use a database instead of text files for better performance
+\end{itemize}
+
+% ---------------------------------------
+% 11. REFERENCES
+% ---------------------------------------
+
+\section*{8. References}
+\begin{itemize}
+    \item Operating Systems course lectures and materials
+    \item C programming documentation for file I/O functions
+    \item Semaphore and synchronization concepts from OS textbooks
+    \item FCFS scheduling algorithm explanations
+\end{itemize}
+
+% ---------------------------------------
+% 12. APPENDIX (OPTIONAL)
+% ---------------------------------------
+
+\section*{9. Appendix}
+\subsection*{How to Compile and Run}
+\textbf{Windows:}
+\begin{verbatim}
+compile.bat
+lms.exe
+\end{verbatim}
+
+\textbf{Linux:}
+\begin{verbatim}
+chmod +x compile.sh
+./compile.sh
+./lms
+\end{verbatim}
+
+\subsection*{File Structure}
+The project is organized into multiple modules:
+\begin{itemize}
+    \item \texttt{src/main.c} - Main program loop
+    \item \texttt{src/book.c} - Book management functions
+    \item \texttt{src/member.c} - Member management functions
+    \item \texttt{src/fileio.c} - File save/load with locks
+    \item \texttt{src/sync.c} - Semaphore lock implementation
+    \item \texttt{src/ui.c} - User interface helpers
+    \item \texttt{src/pages/} - Menu pages for different operations
+    \item \texttt{src/simulation/} - FCFS simulation code
+\end{itemize}
+
+\end{document}

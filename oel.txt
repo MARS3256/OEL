@@ -1,0 +1,24 @@
+Design and develop a simple web-based Library Management System using HTML, CSS, JavaScript, and PHP. The
+system should allow users to manage a collection of books by adding, viewing, updating, and deleting book records.
+Each book entry should include the title, author, category, and availability status (such as “Available” or “Issued”).
+Create an HTML form page where users can enter book details, and use JavaScript to perform form validation—for
+example, checking that all fields are filled before submission. Use PHP to process the form data and store it in a
+MySQL database. The application should also display all books in a table, with options to update or delete records.
+Optionally, you may add a simple admin login page to restrict access to the book management functions.
+Open-ended features:
+● Use suitable modern tools to solve the problem.
+● Use any programming language.
+● Select any task management system that you prefer
+
+Task No. Corresponding COs Marks
+1. Demonstrate a clear understanding of what functionalities and features the
+application should incorporate.
+
+1 10
+
+2. Design the database of the web application. 2 10
+3. Develop the actual codebase of the web application. 2 10
+4. Compile a comprehensive and well-organized report by following ethical
+concerns and citation rules.
+
+3 10
